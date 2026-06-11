@@ -156,7 +156,8 @@ const URL_FIS="https://docs.google.com/spreadsheets/d/e/2PACX-1vRzpqmRkFyP0mcNo6
 const LC={'Biotecnologia':'b-bio','Investigacion':'b-inv','Fisica':'b-fis','Electronica':'b-ele','Analitica':'b-ana','3D y Prototipado':'b-3d','Microscopia':'b-mic','Alimentos':'b-ali','Mecanizado y Manufactura':'b-mec','Procesos y Hidraulica':'b-pro'};
 let DATA={'fis':[],'dig':[]},curTab='fis',filtered=[],sKey='',sDir=1,pg=1,perPg=12;
 
-document.getElementById('q').addEventListener('input',render);
+document.getElementById('q').addEventListener('input',function(){pg=1;render();});
+document.getElementById('f-lab').addEventListener('change',function(){pg=1;render();});
 
 function parseCSV(text){
   const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
