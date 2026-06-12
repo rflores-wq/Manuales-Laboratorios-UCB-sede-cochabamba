@@ -43,6 +43,10 @@ select{padding:9px 10px;font-size:13px;border:1.5px solid #dde2f0;border-radius:
 .stat-lbl{font-size:10px;color:#667;margin-top:1px;font-weight:500}
 .stat.gold{background:linear-gradient(135deg,#fdf8ec,#f5edd4);border-left:4px solid #C8A951}
 .stat.gold .stat-val{color:#8a6d00}
+.stat.pending{background:linear-gradient(135deg,#fef2f2,#fde4e4);border-left:4px solid #c0392b}
+.stat.pending .stat-val{color:#a02820}
+.stats.has-pending{grid-template-columns:repeat(4,1fr)}
+@media(max-width:600px){.stats.has-pending{grid-template-columns:repeat(2,1fr)}}
 
 /* TABLA CON SCROLL HORIZONTAL EN MÓVIL */
 .table-wrap{margin:0 1rem 1rem;border-radius:10px;border:1.5px solid #e8eaf2;overflow:hidden}
@@ -134,10 +138,11 @@ tbody td{padding:10px 13px;white-space:nowrap}
       </div>
     </div>
 
-    <div class="stats">
+    <div class="stats" id="stats-grid">
       <div class="stat"><div class="stat-val" id="s-total">—</div><div class="stat-lbl">Resultados</div></div>
       <div class="stat"><div class="stat-val" id="s-labs">—</div><div class="stat-lbl">Laboratorios</div></div>
       <div class="stat gold"><div class="stat-val" id="s-extra">—</div><div class="stat-lbl" id="s-extra-lbl">Manuales</div></div>
+      <div class="stat pending" id="stat-pend" style="display:none"><div class="stat-val" id="s-pend">—</div><div class="stat-lbl">Pendientes de cargar</div></div>
     </div>
 
     <div id="main-area">
@@ -177,6 +182,14 @@ function splitCSV(line){
   const r=[];let cur='',inQ=false;
   for(const c of line){if(c==='"')inQ=!inQ;else if(c===','&&!inQ){r.push(cur);cur='';}else cur+=c;}
   r.push(cur);return r;
+}
+
+function esc(s){
+  return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+function norm(s){
+  return String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
 }
 
 async function loadData(){
@@ -225,24 +238,32 @@ function sortBy(k){sKey===k?sDir*=-1:(sKey=k,sDir=1);render();}
 
 function render(){
   const tb=document.getElementById('tbody');if(!tb)return;
-  const q=(document.getElementById('q').value||'').toLowerCase().trim();
+  const q=norm(document.getElementById('q').value||'').trim();
   const fLab=document.getElementById('f-lab').value;
   filtered=DATA[curTab].filter(r=>{
     if(fLab&&r.laboratorio!==fLab)return false;
-    if(q){if(![r.codigo,r.laboratorio,r.marca,r.nombre,r.equipo,r.descripcion].join(' ').toLowerCase().includes(q))return false;}
+    if(q){if(!norm([r.codigo,r.laboratorio,r.marca,r.nombre,r.equipo,r.descripcion].join(' ')).includes(q))return false;}
     return true;
   });
   if(sKey)filtered.sort((a,b)=>{const av=a[sKey]||'',bv=b[sKey]||'';return av<bv?-sDir:av>bv?sDir:0;});
   const labs=new Set(filtered.map(r=>r.laboratorio).filter(Boolean)).size;
   document.getElementById('s-total').textContent=filtered.length;
   document.getElementById('s-labs').textContent=labs;
+  const statsGrid=document.getElementById('stats-grid');
+  const pendCard=document.getElementById('stat-pend');
   if(curTab==='dig'){
     const cl=filtered.filter(r=>r.enlace&&r.enlace.startsWith('http')).length;
+    const pend=filtered.length-cl;
     document.getElementById('s-extra').textContent=cl;
     document.getElementById('s-extra-lbl').textContent='Con enlace Drive';
+    document.getElementById('s-pend').textContent=pend;
+    pendCard.style.display='';
+    statsGrid.classList.add('has-pending');
   }else{
     document.getElementById('s-extra').textContent=filtered.length;
     document.getElementById('s-extra-lbl').textContent='Físicos registrados';
+    pendCard.style.display='none';
+    statsGrid.classList.remove('has-pending');
   }
   document.querySelectorAll('#thead-row th').forEach(th=>{
     const fn=th.getAttribute('onclick');if(!fn)return;
@@ -258,9 +279,9 @@ function render(){
   if(!slice.length){tb.innerHTML=`<tr><td colspan="${isFis?5:6}" class="empty">🔍 Sin resultados</td></tr>`;renderPag(pages);return;}
   tb.innerHTML=slice.map(r=>{
     const bc=LC[r.laboratorio]||'b-ali';
-    const base=`<td style="font-weight:700;font-size:11.5px;color:#003087">${r.codigo}</td><td><span class="badge ${bc}">${r.laboratorio}</span></td><td style="color:#666">${r.marca}</td><td title="${r.nombre}">${r.nombre}</td><td style="color:#555">${r.equipo}</td>`;
+    const base=`<td title="${esc(r.codigo)}" style="font-weight:700;font-size:11.5px;color:#003087">${esc(r.codigo)}</td><td><span class="badge ${bc}">${esc(r.laboratorio)}</span></td><td title="${esc(r.marca)}" style="color:#666">${esc(r.marca)}</td><td title="${esc(r.nombre)}">${esc(r.nombre)}</td><td title="${esc(r.equipo)}" style="color:#555">${esc(r.equipo)}</td>`;
     if(isFis)return`<tr>${base}</tr>`;
-    const lc=r.enlace&&r.enlace.startsWith('http')?`<a href="${r.enlace}" class="link-btn" target="_blank">🔗 Ver PDF</a>`:`<span class="no-link">Pendiente</span>`;
+    const lc=r.enlace&&r.enlace.startsWith('http')?`<a href="${esc(r.enlace)}" class="link-btn" target="_blank">🔗 Ver PDF</a>`:`<span class="no-link">Pendiente</span>`;
     return`<tr>${base}<td>${lc}</td></tr>`;
   }).join('');
   renderPag(pages);
