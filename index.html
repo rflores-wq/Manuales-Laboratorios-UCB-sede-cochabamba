@@ -75,6 +75,8 @@ tbody td{padding:10px 13px;white-space:nowrap}
 .b-ana{background:#fee2e2;color:#991b1b}.b-3d{background:#fce7f3;color:#831843}
 .b-mic{background:#ccfbf1;color:#134e4a}.b-ali{background:#f0fdf4;color:#166534}
 .b-mec{background:#fecaca;color:#7f1d1d}.b-pro{background:#e0f2fe;color:#075985}
+.b-qg{background:#ffedd5;color:#9a3412}.b-aut{background:#e0e7ff;color:#3730a3}
+.b-civ{background:#e7e5e4;color:#44403c}.b-met{background:#f5f3ff;color:#5b21b6}
 
 .link-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;font-size:11px;border:1.5px solid #003087;border-radius:7px;background:#fff;color:#003087;text-decoration:none;font-weight:600}
 .link-btn:hover{background:#003087;color:#fff}
@@ -158,30 +160,70 @@ tbody td{padding:10px 13px;white-space:nowrap}
 
 <script>
 const URL_FIS="https://docs.google.com/spreadsheets/d/e/2PACX-1vRzpqmRkFyP0mcNo6BWZdkovOV-s4OgeL_FhsYvpRrMWelfwF8UMpNh-eCnybunnppe6MirYUJZIZon/pub?output=csv&gid=135612474",URL_DIG="https://docs.google.com/spreadsheets/d/e/2PACX-1vRzpqmRkFyP0mcNo6BWZdkovOV-s4OgeL_FhsYvpRrMWelfwF8UMpNh-eCnybunnppe6MirYUJZIZon/pub?output=csv&gid=275856402";
-const LC={'Biotecnologia':'b-bio','Investigacion':'b-inv','Fisica':'b-fis','Electronica':'b-ele','Analitica':'b-ana','3D y Prototipado':'b-3d','Microscopia':'b-mic','Alimentos':'b-ali','Mecanizado y Manufactura':'b-mec','Procesos y Hidraulica':'b-pro'};
+/* ══ LISTA OFICIAL DE LABORATORIOS (la misma del portal) ══
+   slug  = nombre de la página del portal (lab-<slug>.html) y del enlace ?lab=<slug>
+   alias = otras formas en que puede venir escrito en la hoja (sin tildes ni mayúsculas)
+   Para agregar un laboratorio nuevo, copia una línea. */
+const LABS=[
+  {slug:'quimica-general',   nombre:'Química General',          cls:'b-qg',  alias:['quimica general','quimica']},
+  {slug:'quimica-analitica', nombre:'Química Analítica',        cls:'b-ana', alias:['quimica analitica','analitica']},
+  {slug:'alimentos',         nombre:'Alimentos',                cls:'b-ali', alias:['alimentos','investigacion de alimentos']},
+  {slug:'biotecnologia',     nombre:'Biotecnología',            cls:'b-bio', alias:['biotecnologia','biotecnologia e incubadoras']},
+  {slug:'fisica',            nombre:'Física',                   cls:'b-fis', alias:['fisica']},
+  {slug:'electronica',       nombre:'Electrónica',              cls:'b-ele', alias:['electronica']},
+  {slug:'automatizacion',    nombre:'Automatización',           cls:'b-aut', alias:['automatizacion']},
+  {slug:'prototipado',       nombre:'Prototipado y Diseño 3D',  cls:'b-3d',  alias:['prototipado y diseno 3d','3d y prototipado','impresion 3d','prototipado']},
+  {slug:'manufactura',       nombre:'Manufactura y Mecanizado', cls:'b-mec', alias:['manufactura y mecanizado','mecanizado y manufactura','taller de manufactura']},
+  {slug:'procesos',          nombre:'Procesos e Hidráulica',    cls:'b-pro', alias:['procesos e hidraulica','procesos y hidraulica','procesos unitarios','procesos']},
+  {slug:'civil',             nombre:'Civil',                    cls:'b-civ', alias:['civil']},
+  {slug:'metodos',           nombre:'Métodos',                  cls:'b-met', alias:['metodos']},
+  {slug:'microscopia',       nombre:'Microscopía',              cls:'b-mic', alias:['microscopia']},
+  {slug:'investigacion',     nombre:'Investigación (CICEI)',    cls:'b-inv', alias:['investigacion','investigacion (cicei)','cicei','laboratorios de investigacion']}
+];
+function labDe(raw){
+  const n=norm(raw).trim();
+  return LABS.find(l=>norm(l.nombre)===n||l.slug===n||l.alias.includes(n))||null;
+}
+const LC={};LABS.forEach(l=>LC[l.nombre]=l.cls);
 let DATA={'fis':[],'dig':[]},curTab='fis',filtered=[],sKey='',sDir=1,pg=1,perPg=12;
 
 document.getElementById('q').addEventListener('input',function(){pg=1;render();});
 document.getElementById('f-lab').addEventListener('change',function(){pg=1;render();});
 
 function parseCSV(text){
-  const lines=text.split('\n').map(l=>l.trim()).filter(l=>l);
+  /* Lee el CSV completo respetando comillas: una celda puede tener comas,
+     saltos de línea (Enter dentro de la celda) y comillas dobles ("") */
+  const rows=csvRows(text).filter(r=>r.some(c=>c.trim()!==''));
   let hi=-1;
-  for(let i=0;i<lines.length;i++){if(lines[i].includes('Código')||lines[i].includes('Codigo')){hi=i;break;}}
+  for(let i=0;i<rows.length;i++){if(rows[i].some(c=>/^c[oó]digo$/i.test(c.trim()))){hi=i;break;}}
   if(hi<0)return[];
-  const headers=splitCSV(lines[hi]).map(h=>h.replace(/"/g,'').trim());
-  return lines.slice(hi+1).map(l=>{
-    const v=splitCSV(l).map(x=>x.replace(/^"|"$/g,'').trim());
+  const headers=rows[hi].map(h=>h.trim());
+  return rows.slice(hi+1).map(v=>{
+    v=v.map(x=>x.trim());
     if(!v[1])return null;
     const o={};headers.forEach((h,i)=>o[h]=v[i]||'');
-    return{codigo:o['Código']||o['Codigo']||'',laboratorio:o['Laboratorio']||'',marca:o['Marca']||'',nombre:o['Nombre del Manual']||o['Nombre']||'',equipo:o['Equipo (Nombre Completo)']||o['Equipo']||'',enlace:o['Enlace Drive']||'',descripcion:o['Descripción del Equipo']||o['Descripcion']||''};
+    const L=labDe(o['Laboratorio']);
+    return{codigo:o['Código']||o['Codigo']||'',laboratorio:L?L.nombre:(o['Laboratorio']||''),marca:o['Marca']||'',nombre:o['Nombre del Manual']||o['Nombre']||'',equipo:o['Equipo (Nombre Completo)']||o['Equipo']||'',enlace:o['Enlace Drive']||'',descripcion:o['Descripción del Equipo']||o['Descripcion']||''};
   }).filter(Boolean);
 }
 
-function splitCSV(line){
-  const r=[];let cur='',inQ=false;
-  for(const c of line){if(c==='"')inQ=!inQ;else if(c===','&&!inQ){r.push(cur);cur='';}else cur+=c;}
-  r.push(cur);return r;
+function csvRows(text){
+  const rows=[];let row=[],cur='',inQ=false;
+  text=String(text||'').replace(/^\uFEFF/,'');
+  for(let i=0;i<text.length;i++){
+    const c=text[i];
+    if(inQ){
+      if(c==='"'){ if(text[i+1]==='"'){cur+='"';i++;} else inQ=false; }
+      else cur+=c;
+    }else if(c==='"')inQ=true;
+    else if(c===','){row.push(cur);cur='';}
+    else if(c==='\n'||c==='\r'){
+      if(c==='\r'&&text[i+1]==='\n')i++;
+      row.push(cur);rows.push(row);row=[];cur='';
+    }else cur+=c;
+  }
+  if(cur!==''||row.length){row.push(cur);rows.push(row);}
+  return rows;
 }
 
 function esc(s){
@@ -200,10 +242,17 @@ async function loadData(){
     const [tF,tD]=await Promise.all([rF.text(),rD.text()]);
     DATA.fis=parseCSV(tF);DATA.dig=parseCSV(tD);
     document.getElementById('last-upd').textContent=new Date().toLocaleString('es-BO');
-    buildTable();buildLabs();render();
+    buildTable();buildLabs();aplicarLabURL();render();
   }catch(e){
     document.getElementById('main-area').innerHTML=`<div class="error-msg">⚠️ No se pudieron cargar los datos.<br><small>${e.message}</small><br><br><button class="reload-btn" onclick="loadData()" style="margin-top:8px;display:inline-block">↻ Reintentar</button></div>`;
   }
+}
+
+/* Si la página se abre con ?lab=<slug> (desde el portal), filtra ese laboratorio */
+function aplicarLabURL(){
+  const s=new URLSearchParams(location.search).get('lab');
+  const L=s?labDe(s):null;
+  if(L)document.getElementById('f-lab').value=L.nombre;
 }
 
 function buildTable(){
@@ -222,15 +271,18 @@ function buildTable(){
 }
 
 function buildLabs(){
-  const labs=[...new Set(DATA[curTab].map(r=>r.laboratorio).filter(Boolean))].sort();
-  document.getElementById('f-lab').innerHTML='<option value="">Todos los laboratorios</option>'+labs.map(l=>`<option>${l}</option>`).join('');
+  const otros=[...new Set(DATA[curTab].map(r=>r.laboratorio).filter(l=>l&&!LC[l]))].sort();
+  const labs=LABS.map(l=>l.nombre).concat(otros);
+  document.getElementById('f-lab').innerHTML='<option value="">Todos los laboratorios</option>'+labs.map(l=>`<option value="${esc(l)}">${esc(l)}</option>`).join('');
 }
 
 function switchTab(t,btn){
   curTab=t;pg=1;sKey='';sDir=1;
   document.querySelectorAll('.tab-btn').forEach(b=>b.classList.remove('active'));
   btn.classList.add('active');
-  clearF(false);buildTable();buildLabs();render();
+  const labSel=document.getElementById('f-lab').value;   // conserva el laboratorio elegido
+  document.getElementById('q').value='';buildTable();buildLabs();
+  document.getElementById('f-lab').value=labSel;render();
 }
 
 function clearF(r=true){document.getElementById('q').value='';document.getElementById('f-lab').value='';pg=1;if(r)render();}
