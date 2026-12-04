@@ -4,139 +4,162 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Manuales de Laboratorio — UCB San Pablo 2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family:'Segoe UI',system-ui,sans-serif}
-body{background:#f0f2f5;color:#1a1a18;min-height:100vh}
+/* Identidad UCB (manual oficial): Azul #004077 · Cian #009DC5 · Amarillo #FFCC00
+   Tipografías: Archivo (títulos) + IBM Plex Sans (texto). Igual que el portal. */
+:root{
+  --azul:#004077;--cian:#009DC5;--amarillo:#FFCC00;--profundo:#00284A;
+  --tinta:#10243A;--tinta-suave:#4B5D70;--papel:#F3F6F9;--linea:#D9E1E9;--celeste:#E3F4F9;
+  --titulo:'Archivo','Helvetica Neue',Arial,sans-serif;--texto:'IBM Plex Sans','Segoe UI',Roboto,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--papel);color:var(--tinta);min-height:100vh;font-family:var(--texto);-webkit-font-smoothing:antialiased}
+:focus-visible{outline:3px solid var(--cian);outline-offset:2px;border-radius:4px}
 
-.inst-header{background:linear-gradient(135deg,#002570 0%,#003087 60%,#004aad 100%);padding:0;box-shadow:0 4px 20px rgba(0,48,135,0.3)}
-.inst-header-inner{max-width:1100px;margin:0 auto;padding:1rem 1.25rem;display:flex;align-items:center;gap:1.25rem}
-.logo-circle{width:64px;height:64px;min-width:64px;background:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 2px 12px rgba(0,0,0,0.2);overflow:hidden;border:3px solid #C8A951}
-.logo-circle img{width:56px;height:56px;object-fit:contain}
-.inst-divider{width:2px;height:50px;background:rgba(200,169,81,0.5);flex-shrink:0}
-.inst-text h1{font-size:11px;color:rgba(255,255,255,0.75);font-weight:400;letter-spacing:1px;text-transform:uppercase;margin-bottom:2px}
-.inst-text h2{font-size:17px;color:#fff;font-weight:700;margin-bottom:2px}
-.inst-text p{font-size:11px;color:rgba(200,169,81,0.9);font-weight:500}
-.gold-bar{height:4px;background:linear-gradient(90deg,#C8A951,#e8c96a,#C8A951)}
+/* Barra superior blanca con el logo oficial (como el portal) */
+.topbar{background:#fff;border-bottom:1px solid var(--linea);position:sticky;top:0;z-index:10;padding:0 5%}
+.topbar-inner{max-width:1180px;margin:0 auto;height:78px;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.topbar img{height:62px;width:auto;display:block}
+.volver{color:var(--azul);font-weight:600;font-size:.92rem;text-decoration:none;border:1.5px solid var(--azul);padding:9px 16px;border-radius:6px;white-space:nowrap;transition:background .2s,color .2s}
+.volver:hover{background:var(--azul);color:#fff}
 
-.container{max-width:1100px;margin:0 auto;padding:1.25rem 0.75rem 2rem}
-.card{background:#fff;border-radius:14px;box-shadow:0 2px 12px rgba(0,48,135,0.08);overflow:hidden}
+/* Encabezado con papel milimetrado */
+.inst-header{position:relative;background:var(--profundo);color:#fff;padding:56px 5% 104px;overflow:hidden}
+.inst-header::before{content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:linear-gradient(rgba(127,214,236,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(127,214,236,.07) 1px,transparent 1px);background-size:40px 40px}
+.inst-header-inner{position:relative;max-width:1180px;margin:0 auto}
+.inst-header .sub{color:#4FC6E3;font-weight:500;margin-bottom:12px}
+.inst-header h1{font-family:var(--titulo);font-size:clamp(2rem,4.4vw,3.1rem);font-weight:800;letter-spacing:-.025em;line-height:1.08;margin-bottom:14px}
+.inst-header p{color:rgba(255,255,255,.8);max-width:36em;line-height:1.7}
 
-.tabs{display:flex;background:#f8f9fc;border-bottom:2px solid #e8eaf2;overflow-x:auto}
-.tab-btn{padding:12px 20px;font-size:13px;font-weight:600;border:none;background:transparent;cursor:pointer;color:#888;border-bottom:3px solid transparent;margin-bottom:-2px;display:flex;align-items:center;gap:6px;white-space:nowrap;transition:all 0.2s}
-.tab-btn.active{color:#003087;border-bottom:3px solid #003087;background:#fff}
-.tab-btn:hover:not(.active){color:#003087}
+.container{margin:-64px 0 0;padding:0 5% 3rem;position:relative}
+.container>*{max-width:1180px;margin-left:auto;margin-right:auto}
+.card{background:#fff;border-radius:8px;border:1px solid var(--linea);box-shadow:0 1px 2px rgba(0,40,74,.06),0 12px 32px rgba(0,40,74,.10);overflow:hidden}
 
-.search-area{padding:1rem 1rem 0}
-.search-row{display:flex;gap:7px;margin-bottom:8px;flex-wrap:wrap}
-.sbox{flex:1;min-width:160px;position:relative}
-.sbox svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);color:#003087;opacity:0.5;pointer-events:none}
-.sbox input{width:100%;padding:9px 10px 9px 34px;font-size:13px;border:1.5px solid #dde2f0;border-radius:9px;background:#f8f9fc;color:#1a1a18;outline:none}
-.sbox input:focus{border-color:#003087;background:#fff}
-select{padding:9px 10px;font-size:13px;border:1.5px solid #dde2f0;border-radius:9px;background:#f8f9fc;color:#1a1a18;cursor:pointer;outline:none;max-width:180px}
-.btn-row{display:flex;gap:7px}
-.clear-btn{padding:9px 12px;font-size:12px;color:#666;border:1.5px solid #dde2f0;border-radius:9px;background:#fff;cursor:pointer;font-weight:500;white-space:nowrap}
-.reload-btn{padding:9px 14px;font-size:12px;color:#fff;border:none;border-radius:9px;background:#003087;cursor:pointer;font-weight:600;white-space:nowrap}
+.tabs{display:flex;border-bottom:1px solid var(--linea);overflow-x:auto;padding:0 1.25rem}
+.tab-btn{padding:16px 4px;margin-right:28px;font-family:var(--texto);font-size:.95rem;font-weight:600;border:none;background:transparent;cursor:pointer;color:var(--tinta-suave);border-bottom:3px solid transparent;margin-bottom:-1px;white-space:nowrap;transition:color .2s,border-color .2s}
+.tab-btn.active{color:var(--azul);border-bottom-color:var(--cian)}
+.tab-btn:hover:not(.active){color:var(--azul)}
 
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:0.9rem 1rem}
-.stat{background:linear-gradient(135deg,#f0f4ff,#e8edf8);border-radius:10px;padding:10px 12px;border-left:4px solid #003087}
-.stat-val{font-size:20px;font-weight:700;color:#003087}
-.stat-lbl{font-size:10px;color:#667;margin-top:1px;font-weight:500}
-.stat.gold{background:linear-gradient(135deg,#fdf8ec,#f5edd4);border-left:4px solid #C8A951}
-.stat.gold .stat-val{color:#8a6d00}
-.stat.pending{background:linear-gradient(135deg,#fef2f2,#fde4e4);border-left:4px solid #c0392b}
-.stat.pending .stat-val{color:#a02820}
+.search-area{padding:1.25rem 1.25rem 0}
+.search-row{display:flex;gap:10px;margin-bottom:10px;flex-wrap:wrap}
+.sbox{flex:1;min-width:200px;position:relative}
+.sbox svg{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--azul);opacity:.6;pointer-events:none}
+.sbox input{width:100%;padding:13px 14px 13px 42px;font-family:var(--texto);font-size:.97rem;border:1.5px solid var(--linea);border-radius:6px;background:#fff;color:var(--tinta);outline:none;transition:border-color .2s,box-shadow .2s}
+.sbox input:focus{border-color:var(--cian);box-shadow:0 0 0 4px rgba(0,157,197,.15)}
+select{padding:13px 14px;font-family:var(--texto);font-size:.95rem;border:1.5px solid var(--linea);border-radius:6px;background:#fff;color:var(--tinta);cursor:pointer;outline:none;max-width:240px}
+select:focus{border-color:var(--cian)}
+.btn-row{display:flex;gap:10px}
+.clear-btn,.reload-btn{padding:9px 16px;font-family:var(--texto);font-size:.88rem;border-radius:6px;cursor:pointer;font-weight:600;white-space:nowrap;transition:background .2s,color .2s}
+.clear-btn{color:var(--tinta-suave);border:1.5px solid var(--linea);background:#fff}
+.clear-btn:hover{border-color:var(--tinta-suave);color:var(--tinta)}
+.reload-btn{color:#fff;border:1.5px solid var(--azul);background:var(--azul)}
+.reload-btn:hover{background:var(--profundo)}
+
+/* Cifras como lecturas de instrumento */
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:1rem 1.25rem;border-top:1px solid var(--linea);border-bottom:1px solid var(--linea)}
+.stat{padding:14px 16px 14px 0}
+.stat+.stat{padding-left:16px;border-left:1px solid var(--linea)}
+.stat-val{font-family:var(--titulo);font-size:1.9rem;font-weight:700;color:var(--azul);line-height:1.1;font-variant-numeric:tabular-nums}
+.stat-lbl{font-size:.85rem;color:var(--tinta-suave);margin-top:2px}
+.stat.gold .stat-val{color:var(--cian)}
+.stat.pending .stat-val{color:#B4441F}
 .stats.has-pending{grid-template-columns:repeat(4,1fr)}
-@media(max-width:600px){.stats.has-pending{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:600px){
+  .stats.has-pending{grid-template-columns:repeat(2,1fr)}
+  .stats.has-pending .stat:nth-child(3){padding-left:0;border-left:0}
+  .stats.has-pending .stat:nth-child(n+3){border-top:1px solid var(--linea)}
+}
 
 /* TABLA CON SCROLL HORIZONTAL EN MÓVIL */
-.table-wrap{margin:0 1rem 1rem;border-radius:10px;border:1.5px solid #e8eaf2;overflow:hidden}
+.table-wrap{margin:0 1.25rem 1.25rem;border-radius:6px;border:1px solid var(--linea);overflow:hidden}
 .table-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
-.scroll-hint{display:none;text-align:center;font-size:11px;color:#C8A951;padding:4px;background:#fdf8ec;border-bottom:1px solid #f0e8c8}
+.scroll-hint{display:none;text-align:center;font-size:.8rem;color:var(--azul);padding:6px;background:var(--celeste);border-bottom:1px solid var(--linea)}
 @media(max-width:700px){
   .scroll-hint{display:block}
-  .inst-divider{display:none}
-  .inst-text h1{display:none}
-  .inst-text h2{font-size:14px}
-  select{max-width:140px}
+  .topbar-inner{height:68px}
+  .topbar img{height:46px}
+  .volver{padding:8px 12px;font-size:.85rem}
+  select{max-width:none;flex:1}
+  .stats{grid-template-columns:repeat(3,1fr)}
 }
-table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:600px}
-thead{background:linear-gradient(135deg,#002570,#003087)}
-thead th{padding:10px 13px;text-align:left;font-weight:600;font-size:11px;color:rgba(255,255,255,0.85);cursor:pointer;user-select:none;white-space:nowrap;letter-spacing:0.3px}
-thead th:hover{color:#C8A951}
-thead th.active-sort{color:#C8A951}
-tbody tr{border-bottom:1px solid #f0f2f8}
+table{width:100%;border-collapse:collapse;font-size:.9rem;min-width:640px}
+thead{background:var(--azul)}
+thead th{padding:12px 14px;text-align:left;font-weight:600;font-size:.82rem;color:rgba(255,255,255,.9);cursor:pointer;user-select:none;white-space:nowrap}
+thead th:hover,thead th.active-sort{color:var(--amarillo)}
+tbody tr{border-bottom:1px solid var(--linea)}
 tbody tr:last-child{border-bottom:none}
-tbody tr:hover{background:#f4f7ff}
-tbody td{padding:10px 13px;white-space:nowrap}
+tbody tr:nth-child(even){background:#FAFCFD}
+tbody tr:hover{background:var(--celeste)}
+tbody td{padding:12px 14px;white-space:nowrap}
 
-.badge{display:inline-block;padding:2px 8px;border-radius:20px;font-size:10.5px;font-weight:600}
-.b-bio{background:#d1fae5;color:#065f46}.b-inv{background:#dbeafe;color:#1e3a8a}
-.b-fis{background:#ede9fe;color:#4c1d95}.b-ele{background:#fef3c7;color:#78350f}
-.b-ana{background:#fee2e2;color:#991b1b}.b-3d{background:#fce7f3;color:#831843}
-.b-mic{background:#ccfbf1;color:#134e4a}.b-ali{background:#f0fdf4;color:#166534}
-.b-mec{background:#fecaca;color:#7f1d1d}.b-pro{background:#e0f2fe;color:#075985}
-.b-qg{background:#ffedd5;color:#9a3412}.b-aut{background:#e0e7ff;color:#3730a3}
-.b-civ{background:#e7e5e4;color:#44403c}.b-met{background:#f5f3ff;color:#5b21b6}
+/* Laboratorio: una sola etiqueta sobria con punto cian */
+.badge{display:inline-flex;align-items:center;gap:7px;font-size:.84rem;font-weight:500;color:var(--azul)}
+.badge::before{content:'';width:8px;height:8px;border-radius:2px;background:var(--cian);flex-shrink:0}
 
-.link-btn{display:inline-flex;align-items:center;gap:4px;padding:5px 11px;font-size:11px;border:1.5px solid #003087;border-radius:7px;background:#fff;color:#003087;text-decoration:none;font-weight:600}
-.link-btn:hover{background:#003087;color:#fff}
-.no-link{font-size:11px;color:#bbb;font-style:italic}
+.link-btn{display:inline-flex;align-items:center;gap:6px;padding:6px 12px;font-size:.82rem;border:1.5px solid var(--azul);border-radius:6px;background:#fff;color:var(--azul);text-decoration:none;font-weight:600;transition:background .2s,color .2s}
+.link-btn:hover{background:var(--azul);color:#fff}
+.no-link{font-size:.82rem;color:var(--tinta-suave)}
 
-.loading{text-align:center;padding:3rem;color:#888;font-size:14px}
-.spinner{display:inline-block;width:28px;height:28px;border:3px solid #e0e4f0;border-top:3px solid #003087;border-radius:50%;animation:spin 0.8s linear infinite;margin-bottom:10px}
+.loading{text-align:center;padding:3rem;color:var(--tinta-suave);font-size:.95rem}
+.spinner{display:inline-block;width:28px;height:28px;border:3px solid var(--linea);border-top-color:var(--cian);border-radius:50%;animation:spin .8s linear infinite;margin-bottom:10px}
 @keyframes spin{to{transform:rotate(360deg)}}
-.error-msg{margin:1rem;padding:1rem;color:#991b1b;font-size:13px;background:#fee2e2;border-radius:10px;border-left:4px solid #991b1b}
-.empty{text-align:center;padding:3rem;color:#888;font-size:14px;min-width:unset}
+.error-msg{margin:1.25rem;padding:1rem 1.25rem;color:#7A2A12;font-size:.92rem;background:#FCEEE8;border-radius:6px;border-left:4px solid #B4441F}
+.empty{text-align:center;padding:3rem;color:var(--tinta-suave);font-size:.95rem;white-space:normal}
 
-.pag-bar{display:flex;align-items:center;justify-content:space-between;padding:9px 13px;background:#f8f9fc;border-top:1.5px solid #e8eaf2;font-size:11px;color:#888;flex-wrap:wrap;gap:6px}
-.pag-btns{display:flex;gap:3px;flex-wrap:wrap}
-.pb{padding:5px 10px;border:1.5px solid #dde2f0;border-radius:7px;background:#fff;cursor:pointer;font-size:12px;color:#003087;font-weight:500}
-.pb:hover:not(:disabled){background:#003087;color:#fff;border-color:#003087}
-.pb:disabled{opacity:0.3;cursor:default}
-.pb.on{background:#003087;color:#fff;border-color:#003087}
+.pag-bar{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;background:var(--papel);border-top:1px solid var(--linea);font-size:.85rem;color:var(--tinta-suave);flex-wrap:wrap;gap:6px}
+.pag-btns{display:flex;gap:4px;flex-wrap:wrap}
+.pb{min-width:34px;padding:6px 10px;border:1.5px solid var(--linea);border-radius:6px;background:#fff;cursor:pointer;font-family:var(--texto);font-size:.88rem;color:var(--azul);font-weight:500}
+.pb:hover:not(:disabled){border-color:var(--azul)}
+.pb:disabled{opacity:.35;cursor:default}
+.pb.on{background:var(--azul);color:#fff;border-color:var(--azul)}
 
-.footer{text-align:center;padding:1rem;font-size:11px;color:#999;margin-top:0.5rem}
-.footer span{color:#C8A951;font-weight:600}
-.last-update{font-size:11px;color:#aaa;padding:0 1rem 0.75rem;text-align:right}
+.footer{text-align:center;padding:1.5rem 1rem 0;font-size:.85rem;color:var(--tinta-suave)}
+.footer span{color:var(--azul);font-weight:600}
+.last-update{font-size:.8rem;color:var(--tinta-suave);padding:0 1.25rem 1rem;text-align:right}
+@media(prefers-reduced-motion:reduce){*{transition:none!important;animation-duration:.01ms!important}}
 </style>
 </head>
 <body>
 
+<!-- Dirección del portal: si cambia, actualízala aquí -->
+<header class="topbar">
+  <div class="topbar-inner">
+    <a href="https://rflores-wq.github.io/Pagina-Web---Portal-Laboratorios-UCB-sede-Cochabama/" aria-label="Ir al portal de la Red de Laboratorios">
+      <img src="logo-ucb-cei.png" alt="Universidad Católica Boliviana · Cochabamba · Ciencias Exactas y Laboratorios" width="426" height="135">
+    </a>
+    <a class="volver" href="https://rflores-wq.github.io/Pagina-Web---Portal-Laboratorios-UCB-sede-Cochabama/">Volver al portal</a>
+  </div>
+</header>
+
 <div class="inst-header">
   <div class="inst-header-inner">
-    <div class="logo-circle">
-      <img src="https://upload.wikimedia.org/wikipedia/commons/thumb/8/8e/Escudo_UCB.png/240px-Escudo_UCB.png"
-           alt="Escudo UCB"
-           onerror="this.style.display='none';this.parentNode.innerHTML='<span style=font-size:24px;color:#003087>✟</span>'">
-    </div>
-    <div class="inst-divider"></div>
-    <div class="inst-text">
-      <h1>Universidad Católica Boliviana</h1>
-      <h2>Sistema de Manuales de Laboratorio</h2>
-      <p>Sede San Pablo · Cochabamba · 2026</p>
-    </div>
+    <p class="sub">Red de Laboratorios · Sede Cochabamba</p>
+    <h1>Manuales de laboratorio</h1>
+    <p>Busca el manual de cualquier equipo por código, nombre o marca. Los manuales digitales se abren en PDF desde Google Drive.</p>
   </div>
 </div>
-<div class="gold-bar"></div>
 
 <div class="container">
   <div class="card">
     <div class="tabs">
-      <button class="tab-btn active" onclick="switchTab('fis',this)">📚 Manuales Físicos</button>
-      <button class="tab-btn" onclick="switchTab('dig',this)">💻 Manuales Digitales</button>
+      <button class="tab-btn active" onclick="switchTab('fis',this)">Manuales físicos</button>
+      <button class="tab-btn" onclick="switchTab('dig',this)">Manuales digitales</button>
     </div>
 
     <div class="search-area">
       <div class="search-row">
         <div class="sbox">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
-          <input type="text" id="q" placeholder="Buscar código, equipo, marca...">
+          <input type="search" id="q" placeholder="Buscar por código, equipo o marca" aria-label="Buscar manual">
         </div>
-        <select id="f-lab"><option value="">Todos los laboratorios</option></select>
+        <select id="f-lab" aria-label="Filtrar por laboratorio"><option value="">Todos los laboratorios</option></select>
       </div>
       <div class="btn-row" style="margin-bottom:0.5rem">
-        <button class="clear-btn" onclick="clearF()">✕ Limpiar</button>
-        <button class="reload-btn" onclick="loadData()">↻ Actualizar</button>
+        <button class="clear-btn" onclick="clearF()">Limpiar filtros</button>
+        <button class="reload-btn" onclick="loadData()">Actualizar datos</button>
       </div>
     </div>
 
@@ -154,7 +177,7 @@ tbody td{padding:10px 13px;white-space:nowrap}
   </div>
 
   <div class="footer">
-    Oficina de Investigación Tupuraya II · <span>UCB San Pablo Cochabamba</span> · 2026
+    Oficina de Investigación Tupuraya II · <span>Universidad Católica Boliviana “San Pablo”, Cochabamba</span> · 2026
   </div>
 </div>
 
@@ -244,7 +267,7 @@ async function loadData(){
     document.getElementById('last-upd').textContent=new Date().toLocaleString('es-BO');
     buildTable();buildLabs();aplicarLabURL();render();
   }catch(e){
-    document.getElementById('main-area').innerHTML=`<div class="error-msg">⚠️ No se pudieron cargar los datos.<br><small>${e.message}</small><br><br><button class="reload-btn" onclick="loadData()" style="margin-top:8px;display:inline-block">↻ Reintentar</button></div>`;
+    document.getElementById('main-area').innerHTML=`<div class="error-msg">No se pudieron cargar los manuales. Revisa tu conexión y vuelve a intentarlo.<br><small>${e.message}</small><br><br><button class="reload-btn" onclick="loadData()" style="margin-top:8px;display:inline-block">Reintentar</button></div>`;
   }
 }
 
@@ -328,12 +351,12 @@ function render(){
   if(pg>pages)pg=1;
   const slice=filtered.slice((pg-1)*perPg,pg*perPg);
   const isFis=curTab==='fis';
-  if(!slice.length){tb.innerHTML=`<tr><td colspan="${isFis?5:6}" class="empty">🔍 Sin resultados</td></tr>`;renderPag(pages);return;}
+  if(!slice.length){tb.innerHTML=`<tr><td colspan="${isFis?5:6}" class="empty">Ningún manual coincide con tu búsqueda. Prueba con otra palabra o elige “Todos los laboratorios”.</td></tr>`;renderPag(pages);return;}
   tb.innerHTML=slice.map(r=>{
     const bc=LC[r.laboratorio]||'b-ali';
-    const base=`<td title="${esc(r.codigo)}" style="font-weight:700;font-size:11.5px;color:#003087">${esc(r.codigo)}</td><td><span class="badge ${bc}">${esc(r.laboratorio)}</span></td><td title="${esc(r.marca)}" style="color:#666">${esc(r.marca)}</td><td title="${esc(r.nombre)}">${esc(r.nombre)}</td><td title="${esc(r.equipo)}" style="color:#555">${esc(r.equipo)}</td>`;
+    const base=`<td title="${esc(r.codigo)}" style="font-weight:600;color:var(--azul);font-variant-numeric:tabular-nums">${esc(r.codigo)}</td><td><span class="badge ${bc}">${esc(r.laboratorio)}</span></td><td title="${esc(r.marca)}" style="color:var(--tinta-suave)">${esc(r.marca)}</td><td title="${esc(r.nombre)}">${esc(r.nombre)}</td><td title="${esc(r.equipo)}" style="color:var(--tinta-suave)">${esc(r.equipo)}</td>`;
     if(isFis)return`<tr>${base}</tr>`;
-    const lc=r.enlace&&r.enlace.startsWith('http')?`<a href="${esc(r.enlace)}" class="link-btn" target="_blank">🔗 Ver PDF</a>`:`<span class="no-link">Pendiente</span>`;
+    const lc=r.enlace&&r.enlace.startsWith('http')?`<a href="${esc(r.enlace)}" class="link-btn" target="_blank" rel="noopener">Ver PDF</a>`:`<span class="no-link">Pendiente</span>`;
     return`<tr>${base}<td>${lc}</td></tr>`;
   }).join('');
   renderPag(pages);
@@ -344,7 +367,7 @@ function renderPag(pages){
   const s=(pg-1)*perPg+1,e=Math.min(pg*perPg,filtered.length);
   document.getElementById('pag-info').textContent=filtered.length?`${s}–${e} de ${filtered.length}`:'';
   let h=`<button class="pb" onclick="goPg(${pg-1})" ${pg===1?'disabled':''}>‹</button>`;
-  for(let i=1;i<=pages;i++){if(pages>7&&i>2&&i<pages-1&&Math.abs(i-pg)>1){if(i===3||i===pages-2)h+='<span style="padding:3px;color:#aaa">…</span>';continue;}h+=`<button class="pb ${i===pg?'on':''}" onclick="goPg(${i})">${i}</button>`;}
+  for(let i=1;i<=pages;i++){if(pages>7&&i>2&&i<pages-1&&Math.abs(i-pg)>1){if(i===3||i===pages-2)h+='<span style="padding:3px;color:var(--tinta-suave)">…</span>';continue;}h+=`<button class="pb ${i===pg?'on':''}" onclick="goPg(${i})">${i}</button>`;}
   h+=`<button class="pb" onclick="goPg(${pg+1})" ${pg===pages?'disabled':''}>›</button>`;
   pb.innerHTML=h;
 }
